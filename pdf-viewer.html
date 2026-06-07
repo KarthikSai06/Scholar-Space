@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF Viewer</title>
+  <link rel="stylesheet" href="pdf-viewer.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="pdf-viewer-container">
+    <!-- Edge-Like Floating or Top Docked Toolbar -->
+    <header class="pdf-toolbar">
+      <!-- Page Navigator -->
+      <div class="toolbar-group page-navigator">
+        <button id="btn-toc" class="toolbar-btn" title="Table of Contents">📖 Outline</button>
+        <span class="divider"></span>
+        <button id="btn-prev-page" class="toolbar-btn" title="Previous Page">▲</button>
+        <div class="page-counter">
+          <input type="number" id="input-page-num" min="1" value="1" />
+          <span id="label-total-pages">/ 1</span>
+        </div>
+        <button id="btn-next-page" class="toolbar-btn" title="Next Page">▼</button>
+      </div>
+
+      <span class="divider"></span>
+
+      <!-- Zoom and Rotation Controls -->
+      <div class="toolbar-group zoom-controls">
+        <button id="btn-zoom-out" class="toolbar-btn" title="Zoom Out">−</button>
+        <span id="label-zoom" class="zoom-label">100%</span>
+        <button id="btn-zoom-in" class="toolbar-btn" title="Zoom In">+</button>
+        <button id="btn-fit-width" class="toolbar-btn text-btn" title="Fit to Page Width">↔ Width</button>
+        <button id="btn-fit-page" class="toolbar-btn text-btn" title="Fit Entire Page">↕ Page</button>
+        <button id="btn-rotate" class="toolbar-btn" title="Rotate 90° Clockwise">↻ Rotate</button>
+      </div>
+
+      <span class="divider"></span>
+
+      <!-- Edge drawing tools: Pen, Highlighter, Eraser, Note -->
+      <div class="toolbar-group annotation-tools">
+        <button id="btn-select" class="toolbar-btn tool-btn active" title="Select Text">🖱️ Select</button>
+        <!-- Pen Tool -->
+        <div class="tool-dropdown-wrapper">
+          <button id="btn-pen" class="toolbar-btn tool-btn" title="Draw Pen">✒️ Pen</button>
+          <div class="tool-options-popover hidden" id="pen-popover">
+            <div class="option-row">
+              <span class="option-lbl">Color</span>
+              <div class="color-palette">
+                <button class="color-dot active" data-color="#000000" style="background: #000000;"></button>
+                <button class="color-dot" data-color="#2563eb" style="background: #2563eb;"></button>
+                <button class="color-dot" data-color="#dc2626" style="background: #dc2626;"></button>
+                <button class="color-dot" data-color="#16a34a" style="background: #16a34a;"></button>
+              </div>
+            </div>
+            <div class="option-row">
+              <span class="option-lbl">Thickness</span>
+              <input type="range" id="slider-pen-width" min="1" max="15" value="3" />
+              <span id="label-pen-width" style="font-size: 11px; width: 20px;">3px</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Highlighter Tool -->
+        <div class="tool-dropdown-wrapper">
+          <button id="btn-highlighter" class="toolbar-btn tool-btn" title="Highlight Text">🖍️ Highlight</button>
+          <div class="tool-options-popover hidden" id="highlighter-popover">
+            <div class="option-row">
+              <span class="option-lbl">Color</span>
+              <div class="color-palette">
+                <button class="color-dot active" data-color="rgba(253, 224, 71, 0.45)" style="background: #fde047;"></button>
+                <button class="color-dot" data-color="rgba(134, 239, 172, 0.45)" style="background: #86efac;"></button>
+                <button class="color-dot" data-color="rgba(147, 197, 253, 0.45)" style="background: #93c5fd;"></button>
+                <button class="color-dot" data-color="rgba(244, 114, 182, 0.45)" style="background: #f472b6;"></button>
+              </div>
+            </div>
+            <div class="option-row">
+              <span class="option-lbl">Thickness</span>
+              <input type="range" id="slider-highlighter-width" min="8" max="40" value="20" />
+              <span id="label-highlighter-width" style="font-size: 11px; width: 20px;">20px</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sticky Comment Note -->
+        <button id="btn-add-note" class="toolbar-btn tool-btn" title="Add Sticky Note Comment">💬 Note</button>
+
+        <!-- Eraser Tool -->
+        <button id="btn-eraser" class="toolbar-btn tool-btn" title="Erase Drawings">🧹 Eraser</button>
+      </div>
+
+      <span class="divider"></span>
+
+      <!-- Read Aloud & Sidebar Panel Controls -->
+      <div class="toolbar-group action-controls">
+        <button id="btn-pdf-tts" class="toolbar-btn" title="Read Aloud Text">🔊 Read Aloud</button>
+        <button id="btn-pdf-save" class="toolbar-btn active-highlight" title="Save Annotations">💾 Save</button>
+      </div>
+    </header>
+
+    <div class="pdf-main-workspace">
+      <!-- Outline / Table of Contents Drawer Pane -->
+      <aside id="pdf-toc-pane" class="pdf-toc-pane">
+        <div class="toc-header">
+          <h3>Document Outline</h3>
+        </div>
+        <div class="toc-content" id="toc-list-container">
+          <!-- Table of contents tree -->
+          <div style="padding: 12px; color: var(--text-muted); font-style: italic; font-size: 12px;">No outline available.</div>
+        </div>
+      </aside>
+
+      <!-- Scrollable PDF Canvas Workspace -->
+      <div class="pdf-scroll-area" id="pdf-scroll-area">
+        <div class="pdf-pages-wrapper" id="pdf-pages-wrapper">
+          <!-- PDF pages rendered dynamically:
+               <div class="pdf-page-container" data-page-num="1">
+                 <canvas class="pdf-page-canvas"></canvas>
+                 <svg class="drawing-overlay-canvas"></svg>
+                 <div class="text-layer-overlay"></div>
+               </div>
+          -->
+          <div id="pdf-loading-overlay">
+            <div class="spinner"></div>
+            <span id="loading-status">Loading PDF Document...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Script setup using PDF.js ES Modules -->
+  <script type="module" src="pdf-viewer.js"></script>
+</body>
+</html>

@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ScholarSpace</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Custom Windows Native-Style Titlebar -->
+  <header class="title-bar">
+    <div class="title-bar-left">
+      <button id="btn-sidebar-toggle-main" class="titlebar-toggle-btn" title="Toggle Sidebar">☰</button>
+      <img src="icon.png" alt="ScholarSpace Icon" style="width: 18px; height: 18px; margin-left: 8px; border-radius: 4px; pointer-events: none; -webkit-app-region: drag;">
+      <span class="app-name">ScholarSpace</span>
+    </div>
+    
+    <!-- Unified Browser Controls (Edge/Chrome style) -->
+    <div class="navigation-controls">
+      <button id="btn-back" title="Go Back" class="nav-btn">←</button>
+      <button id="btn-forward" title="Go Forward" class="nav-btn">→</button>
+      <button id="btn-reload" title="Reload Tab" class="nav-btn">↻</button>
+      <div class="address-container">
+        <input type="text" id="address-input" placeholder="Enter study URL, search web, or path..." />
+        <button id="btn-bookmark-page" title="Save page to Saved Materials" class="bookmark-btn">☆</button>
+        <button id="btn-read-mode" title="Immersive Reader Mode (Read-Only)" class="read-mode-toggle-btn">📖 Reader</button>
+      </div>
+    </div>
+
+    <!-- Windows Window Controls -->
+    <div class="window-controls">
+      <button id="win-full" class="win-control-btn" title="Toggle Fullscreen">⛶</button>
+      <button id="win-min" class="win-control-btn" title="Minimize">—</button>
+      <button id="win-max" class="win-control-btn" title="Maximize">⬜</button>
+      <button id="win-close" class="win-control-btn win-close-btn" title="Close">✕</button>
+    </div>
+  </header>
+
+  <div class="app-layout">
+    <!-- Collapsible Study Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <h2>Study Space</h2>
+        <button id="btn-toggle-sidebar" class="toggle-sidebar-btn" title="Collapse Sidebar">◀</button>
+      </div>
+
+      <!-- Add Material Section -->
+      <div class="add-material-section">
+        <button id="btn-add-menu" class="action-btn-primary">
+          <span class="btn-icon">+</span> Add Material
+        </button>
+        <!-- Floating Dropdown Popover for Adding -->
+        <div id="add-dropdown" class="dropdown-menu hidden">
+          <button id="add-item-url" class="dropdown-item">🌐 Add Web Link</button>
+          <button id="add-item-file" class="dropdown-item">📄 Add PDF File</button>
+          <button id="add-item-dir" class="dropdown-item">📁 Link Study Folder</button>
+        </div>
+      </div>
+
+      <!-- Sidebar Scrollable Content -->
+      <div class="sidebar-content">
+        <!-- Search Materials -->
+        <div class="sidebar-search">
+          <input type="text" id="sidebar-search-input" placeholder="Filter materials..." />
+        </div>
+
+        <!-- Quick Links List -->
+        <div class="sidebar-section">
+          <div class="section-header-row" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+            <div class="section-title" style="margin-bottom: 0;">Saved Materials</div>
+            <button id="btn-sidebar-add-custom-link" class="section-action-btn" title="Add Custom Web Link" style="background: transparent; border: none; cursor: pointer; color: var(--text-muted); font-size: 14px; font-weight: bold; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; border-radius: 4px; transition: var(--transition-smooth);">+</button>
+          </div>
+          <ul id="quick-links-list" class="materials-list">
+            <!-- Populated via JS -->
+          </ul>
+        </div>
+
+        <!-- Linked Study Directories (File Tree) -->
+        <div class="sidebar-section">
+          <div class="section-title">Scanned Directories</div>
+          <div id="directories-container">
+            <!-- Folder items containing expandable file sub-lists -->
+          </div>
+        </div>
+      </div>
+      
+      <!-- Footer Workspace Status -->
+      <div class="sidebar-footer">
+        <button id="btn-db-reset" class="footer-btn">Reset Workspace</button>
+      </div>
+    </aside>
+    <div class="sidebar-resizer" id="sidebar-resizer"></div>
+
+    <!-- Main Workspace Area -->
+    <main id="workspace">
+      <!-- Tabs Bar -->
+      <nav class="tabs-bar" id="tabs-bar">
+        <div class="tabs-container" id="tabs-container">
+          <!-- Populated via JS -->
+        </div>
+        <button id="btn-new-tab" class="new-tab-btn" title="New Tab">+</button>
+      </nav>
+
+      <!-- Active Content Container -->
+      <div id="workspace-content">
+        <!-- Default New Tab Dashboard -->
+        <div id="new-tab-dashboard" class="dashboard-view">
+          <div class="dashboard-hero" style="display: flex; flex-direction: column; align-items: center; justify-content: center;">
+            <img src="icon.png" alt="ScholarSpace Logo" style="width: 80px; height: 80px; margin-bottom: 24px; border-radius: 16px; box-shadow: 0 8px 32px rgba(139, 92, 246, 0.25);">
+            <h1 class="gradient-text">ScholarSpace</h1>
+            <p class="dashboard-subtitle">A focused environment for reading articles, highlighting PDFs, and organizing your courses.</p>
+          </div>
+          <div class="dashboard-grid">
+            <div class="dashboard-card" id="card-add-dir">
+              <span class="card-icon">📁</span>
+              <h3>Link Folder</h3>
+              <p>Add a study folder of PDFs to navigate them instantly.</p>
+            </div>
+            <div class="dashboard-card" id="card-add-file">
+              <span class="card-icon">📄</span>
+              <h3>Open PDF</h3>
+              <p>Annotate research papers with Edge-like tools.</p>
+            </div>
+            <div class="dashboard-card" id="card-add-url">
+              <span class="card-icon">📖</span>
+              <h3>Reader Mode</h3>
+              <p>Enter distraction-free, read-only mode for articles.</p>
+            </div>
+          </div>
+          
+          <div class="recent-materials-section">
+            <h3>Quick Start Checklist</h3>
+            <ul class="checklist-items">
+              <li>📂 Use the **Link Study Folder** button to load a full directory of textbooks.</li>
+              <li>✒️ Highlight sentences and write sticky notes directly on PDF pages.</li>
+              <li>👓 Open a web link and click the **📖 Reader** button in the address bar to strip ads and enable Text-to-Speech!</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Content Views are dynamically appended/swapped here:
+             - <webview> for web links
+             - <div class="reader-view-container"> for Reader Mode
+             - <iframe class="pdf-viewer-frame"> for PDF Viewer
+        -->
+      </div>
+    </main>
+
+    <!-- Right Collapsible Utility Side Panel (Edge style) -->
+    <div class="utility-resizer" id="utility-resizer" style="display: none;"></div>
+    <aside id="utility-panel" class="utility-panel collapsed">
+      <div class="utility-panel-header">
+        <h3 id="utility-panel-title">AI Assistant</h3>
+        <div class="utility-header-actions">
+          <button id="btn-pin-utility" class="pin-utility-btn" title="Pin this page to Sidebar">Pin</button>
+          <button id="btn-close-utility-panel" class="close-utility-btn" title="Close Panel">X</button>
+        </div>
+      </div>
+      
+      <!-- Utility Nav / Address Bar -->
+      <div class="utility-panel-nav">
+        <button id="btn-utility-back" class="utility-nav-btn" title="Back">←</button>
+        <button id="btn-utility-forward" class="utility-nav-btn" title="Forward">→</button>
+        <button id="btn-utility-reload" class="utility-nav-btn" title="Reload">↻</button>
+        <div class="utility-address-container">
+          <input type="text" id="utility-address-input" placeholder="Search or type URL..." />
+        </div>
+      </div>
+
+      <div class="utility-panel-content" id="utility-panel-content">
+        <!-- Loaded dynamically via JS -->
+      </div>
+    </aside>
+
+    <!-- Right Icon Dock (Edge style) -->
+    <nav class="utility-dock" id="utility-dock">
+      <div class="dock-top">
+        <button class="dock-btn" data-utility="ai" title="AI Chat Assistant">AI</button>
+        <button class="dock-btn" data-utility="translate" title="Google Translate">TL</button>
+        <button class="dock-btn" data-utility="dictionary" title="Merriam-Webster Dictionary">DICT</button>
+      </div>
+      <!-- Pinned custom URLs container -->
+      <div class="dock-pinned" id="dock-pinned-container">
+        <!-- Populated via JS -->
+      </div>
+      <div class="dock-bottom">
+        <button class="dock-btn btn-dock-add" id="btn-dock-pin-url" title="Pin New Link">+</button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Add Web Link Modal Dialog -->
+  <dialog id="url-modal" class="modern-dialog">
+    <form method="dialog" id="url-form">
+      <h3>Add Web Material</h3>
+      <div class="form-group">
+        <label for="modal-url-title">Material Name</label>
+        <input type="text" id="modal-url-title" placeholder="e.g. Biology Lecture Notes" required />
+      </div>
+      <div class="form-group">
+        <label for="modal-url-val">Web URL</label>
+        <input type="url" id="modal-url-val" placeholder="https://example.com/article" required />
+      </div>
+      <div class="dialog-actions">
+        <button type="button" id="btn-cancel-url" class="action-btn-secondary">Cancel</button>
+        <button type="submit" class="action-btn-primary">Add to Library</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Pin Webpage Modal Dialog -->
+  <dialog id="dock-pin-modal" class="modern-dialog">
+    <form method="dialog" id="dock-pin-form">
+      <h3>Pin Webpage to Dock</h3>
+      <div class="form-group">
+        <label for="modal-pin-title">Link Title</label>
+        <input type="text" id="modal-pin-title" placeholder="e.g. Copilot, Wikipedia" required />
+      </div>
+      <div class="form-group">
+        <label for="modal-pin-url">Web URL</label>
+        <input type="url" id="modal-pin-url" placeholder="https://example.com" required />
+      </div>
+      <div class="form-group">
+        <label for="modal-pin-icon">Abbreviation (2-3 characters)</label>
+        <input type="text" id="modal-pin-icon" placeholder="e.g. WP, GO" maxlength="3" required />
+      </div>
+      <div class="dialog-actions">
+        <button type="button" id="btn-cancel-pin" class="action-btn-secondary">Cancel</button>
+        <button type="submit" class="action-btn-primary">Pin Link</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Reader View Layout Templates (Hidden by default, used by JS) -->
+  <template id="reader-view-template">
+    <div class="reader-container">
+      <div class="reader-toolbar">
+        <div class="reader-toolbar-left">
+          <button class="reader-btn btn-reader-tts-play" title="Read Aloud">Read Aloud</button>
+          <button class="reader-btn btn-reader-tts-pause hidden" title="Pause">Pause</button>
+          <button class="reader-btn btn-reader-tts-stop hidden" title="Stop">Stop</button>
+          <select class="reader-select select-reader-tts-speed" title="Reading Speed">
+            <option value="0.75">0.75x</option>
+            <option value="1" selected>1.0x (Normal)</option>
+            <option value="1.25">1.25x</option>
+            <option value="1.5">1.5x</option>
+            <option value="2">2.0x</option>
+          </select>
+        </div>
+        <div class="reader-toolbar-right">
+          <!-- Text Styling Options -->
+          <div class="style-popover-wrapper">
+            <button class="reader-btn btn-reader-style-toggle">Aa Text Preferences</button>
+            <div class="reader-style-popover hidden">
+              <div class="style-group">
+                <span class="group-label">Theme</span>
+                <div class="theme-selectors">
+                  <button class="theme-btn theme-light active" data-theme="light">Light</button>
+                  <button class="theme-btn theme-sepia" data-theme="sepia">Sepia</button>
+                  <button class="theme-btn theme-dark" data-theme="dark">Dark</button>
+                  <button class="theme-btn theme-nord" data-theme="nord">Nord</button>
+                </div>
+              </div>
+              <div class="style-group">
+                <span class="group-label">Font Family</span>
+                <div class="font-selectors">
+                  <button class="font-btn font-serif active" data-font="serif">Serif</button>
+                  <button class="font-btn font-sans" data-font="sans">Sans-Serif</button>
+                  <button class="font-btn font-mono" data-font="mono">Monospace</button>
+                </div>
+              </div>
+              <div class="style-group">
+                <span class="group-label">Text Size</span>
+                <div class="size-controls">
+                  <button class="size-btn btn-size-decrease">A-</button>
+                  <span class="current-size-lbl">18px</span>
+                  <button class="size-btn btn-size-increase">A+</button>
+                </div>
+              </div>
+              <div class="style-group">
+                <span class="group-label">Line Spacing</span>
+                <div class="spacing-selectors">
+                  <button class="spacing-btn spacing-tight" data-spacing="tight">Tight</button>
+                  <button class="spacing-btn spacing-normal active" data-spacing="normal">Normal</button>
+                  <button class="spacing-btn spacing-loose" data-spacing="loose">Wide</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <button class="reader-btn btn-reader-close" title="Exit Reader Mode">Exit Reader</button>
+        </div>
+      </div>
+      
+      <!-- Scrollable Text Area -->
+      <div class="reader-article-scroll">
+        <article class="reader-article text-theme-light font-theme-serif spacing-theme-normal">
+          <header class="reader-article-header">
+            <h1 class="reader-title">Article Title</h1>
+            <div class="reader-byline">Byline or Domain</div>
+          </header>
+          <div class="reader-body">
+            <!-- Article content goes here -->
+          </div>
+        </article>
+      </div>
+    </div>
+  </template>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{
+  "directories": [
+    {
+      "path": "D:\\Material\\SEM 6\\IOT",
+      "name": "IOT",
+      "expanded": true
+    },
+    {
+      "path": "D:\\Material\\SEM 6",
+      "name": "SEM 6",
+      "expanded": true
+    }
+  ],
+  "materials": [
+    {
+      "id": "mat_1780813790672",
+      "type": "pdf",
+      "name": "QB1.pdf",
+      "path": "D:\\Material\\SEM 6\\IOT\\cie1\\QB1.pdf"
+    }
+  ],
+  "annotations": {},
+  "pinnedDockLinks": [
+    {
+      "id": "pin_1780815193664",
+      "title": "chatgpt",
+      "url": "https://chatgpt.com/",
+      "emoji": "AI"
+    }
+  ]
+}
